@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ángel Velasco · Desktop &amp; UI-Craft Portfolio</title>
-  <meta name="description" content="Portfolio de Ángel Velasco (@angelvear): utilidades de escritorio Windows en Rust/Tauri v2 y C#/WPF con estética Dot Matrix, vídeos en funcionamiento y capturas HD." />
+  <title>Ángel Velasco — Desktop &amp; UI-Craft Developer</title>
+  <meta name="description" content="Portfolio técnico de Ángel Velasco (@angelvear): utilidades de escritorio Windows en Rust/Tauri v2, C#/WPF y backend Java/Spring Boot, con vídeos en funcionamiento y capturas HD." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -17,181 +17,168 @@
   <script defer src="app.js"></script>
 </head>
 <body>
-  <div class="ambient-bg" aria-hidden="true"></div>
-  <div class="dot-grid-bg" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link" data-i18n="skipLink">Saltar al contenido principal</a>
 
-  <!-- Floating Dynamic Notch Navigation -->
+  <!-- Quiet Floating Notch Navigation -->
   <header class="notch-wrap">
     <nav class="notch-nav" aria-label="Navegación principal">
       <a href="#top" class="notch-brand">
         <span class="live-dot" aria-hidden="true"></span>
         <span class="brand-name">Ángel Velasco</span>
-        <span class="brand-clock" id="nav-clock" aria-hidden="true">00:00</span>
+        <span class="brand-clock" id="nav-clock" aria-label="Hora actual">00:00</span>
       </a>
 
       <div class="notch-links">
         <a href="#reels" data-i18n="navReels">Vídeos</a>
-        <a href="#gallery" data-i18n="navGallery">Imágenes</a>
-        <a href="#projects" data-i18n="navProjects">Apps</a>
-        <a href="#workflow" data-i18n="navWorkflow">AI Workflow</a>
+        <a href="#projects" data-i18n="navProjects">Proyectos</a>
+        <a href="#gallery" data-i18n="navGallery">Galería</a>
+        <a href="#workflow" data-i18n="navWorkflow">Proceso IA</a>
         <a href="#stack" data-i18n="navStack">Stack</a>
         <a href="#contact" data-i18n="navContact">Contacto</a>
       </div>
 
       <div class="notch-controls">
-        <div class="accent-swatches" role="group" aria-label="Color adaptativo">
-          <button type="button" class="swatch is-active" data-preset="carbon" style="--sw:#D71921" title="Carbon Red (Dark)"></button>
-          <button type="button" class="swatch" data-preset="sage" style="--sw:#18A96B" title="Sage Glass (Light)"></button>
-          <button type="button" class="swatch" data-preset="cobalt" style="--sw:#3B82F6" title="Cobalt Dusk (Dark)"></button>
-          <button type="button" class="swatch" data-preset="amber" style="--sw:#D97706" title="Amber Sand (Light)"></button>
-        </div>
-        <button type="button" class="pill-btn" id="btn-lang" aria-label="Cambiar idioma">ES</button>
+        <button type="button" class="icon-toggle" id="btn-theme" aria-label="Cambiar tema claro u oscuro" aria-pressed="true">
+          <span id="theme-label">Oscuro</span>
+        </button>
+        <button type="button" class="icon-toggle" id="btn-lang" aria-label="Cambiar idioma">ES</button>
       </div>
     </nav>
   </header>
 
-  <main class="container" id="top">
-    <!-- Hero Bento -->
-    <section class="hero-bento">
-      <div class="bento-card hero-main">
-        <div class="hero-top">
-          <img src="media/avatar.png" alt="Avatar de Ángel Velasco" class="avatar" width="60" height="60" />
-          <div>
-            <div class="eyebrow"><span class="accent-dot"></span> <span data-i18n="heroBadge">DOT MATRIX UI · ESPAÑA · DISPONIBLE</span></div>
-            <h1>Ángel Velasco</h1>
-            <p class="handle">@angelvear · Desktop &amp; UI-Craft Developer</p>
-          </div>
+  <main class="container" id="main-content">
+    <!-- Asymmetric Editorial Hero -->
+    <section class="hero" id="top" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <div class="hero-identity">
+          <img src="media/avatar.png" alt="Retrato de Ángel Velasco" class="avatar" width="52" height="52" />
+          <p class="hero-meta">@angelvear · España</p>
         </div>
+        <h1 id="hero-heading" data-i18n="heroTitle">Utilidades de escritorio rápidas e interfaces precisas para Windows.</h1>
         <p class="hero-lead" data-i18n="heroLead">
-          Diseño y construyo utilidades de escritorio rápidas para Windows (Rust / Tauri v2, C# / WPF) e interfaces web ligeras con estética Dot Matrix, vidrio translúcido y distribución real en instaladores .exe y .msi.
+          Desarrollo software nativo en Rust con Tauri v2, aplicaciones de escritorio en C# / WPF (.NET 9), servicios backend en Java y Spring Boot, e interfaces web ligeras distribuidas en instaladores reales .exe y .msi.
         </p>
         <div class="hero-actions">
-          <a href="#reels" class="btn-primary" data-i18n="ctaReels">▶ Ver vídeos en funcionamiento</a>
-          <a href="https://github.com/angelvear" target="_blank" rel="noopener" class="btn-ghost">GitHub ↗</a>
-          <button type="button" class="btn-ghost" id="btn-sync-gh" data-i18n="btnSync">↻ Sync GitHub</button>
+          <a href="#reels" class="btn-primary" data-i18n="ctaReels">Ver demos en vídeo</a>
+          <a href="https://github.com/angelvear" target="_blank" rel="noopener" class="btn-secondary">GitHub (@angelvear)</a>
+          <button type="button" class="btn-tertiary" id="btn-sync-gh" data-i18n="btnSync">Sincronizar GitHub</button>
         </div>
       </div>
 
-      <div class="hero-stats">
-        <div class="bento-card stat-card">
-          <span class="stat-k" data-i18n="statRepos">REPOS PÚBLICOS</span>
-          <strong class="stat-v" id="stat-repos">24</strong>
-          <div class="dot-meter" data-dots="7"></div>
-          <span class="stat-sub">github.com/angelvear</span>
+      <aside class="hero-spec" aria-label="Resumen técnico">
+        <div class="spec-row">
+          <span class="spec-label" data-i18n="statRepos">Repositorios públicos</span>
+          <strong class="spec-value" id="stat-repos">25</strong>
         </div>
-        <div class="bento-card stat-card">
-          <span class="stat-k" data-i18n="statApps">APPS WINDOWS</span>
-          <strong class="stat-v is-accent">4</strong>
-          <div class="dot-meter is-accent" data-dots="8"></div>
-          <span class="stat-sub">NSIS .exe · .msi · WPF</span>
+        <div class="spec-row">
+          <span class="spec-label" data-i18n="statApps">Apps Windows publicadas</span>
+          <strong class="spec-value is-accent">4</strong>
         </div>
-        <div class="bento-card stat-card">
-          <span class="stat-k" data-i18n="statStars">ESTRELLAS GITHUB</span>
-          <strong class="stat-v" id="stat-stars">5</strong>
-          <div class="dot-meter" data-dots="6"></div>
-          <span class="stat-sub" id="stat-sync-note" data-i18n="statSyncNote">Datos verificados</span>
+        <div class="spec-row">
+          <span class="spec-label" data-i18n="statStars">Estrellas en GitHub</span>
+          <strong class="spec-value" id="stat-stars">5</strong>
         </div>
-      </div>
+        <div class="spec-foot">
+          <span class="spec-note" id="stat-sync-note" data-i18n="statSyncNote">Instaladores NSIS (.exe) y .msi</span>
+        </div>
+      </aside>
     </section>
 
-    <!-- Section 1: Interactive Video Reels of Apps Working -->
-    <section class="section" id="reels">
+    <!-- Focal Element: Interactive Video Reel Theater -->
+    <section class="section" id="reels" aria-labelledby="reels-heading">
       <div class="section-head">
         <div>
-          <span class="eyebrow"><span class="accent-dot"></span> <span data-i18n="reelsEyebrow">VÍDEOS INTERACTIVOS · 60 FPS</span></span>
-          <h2 data-i18n="reelsTitle">Funcionamiento de las apps en vídeo</h2>
+          <h2 id="reels-heading" data-i18n="reelsTitle">Apps en funcionamiento</h2>
+          <p class="section-desc" data-i18n="reelsDesc">Demostraciones interactivas a 60 FPS con navegación por capítulos y exportación directa a vídeo .webm.</p>
         </div>
-        <div class="reel-tabs" id="reel-tabs" role="tablist"></div>
+        <div class="reel-tabs" id="reel-tabs" role="tablist" aria-label="Seleccionar aplicación"></div>
       </div>
 
-      <div class="bento-card reel-stage">
+      <div class="reel-theater">
         <div class="reel-canvas-wrap">
-          <canvas id="reel-canvas" width="1120" height="630" aria-label="Demostración en vídeo de la aplicación"></canvas>
+          <canvas id="reel-canvas" width="1120" height="630" aria-label="Demostración en vídeo de la aplicación seleccionada"></canvas>
           <div class="reel-hud-top">
-            <span class="reel-rec"><span class="live-dot"></span> <span id="reel-badge">DEMO REEL · LIVE</span></span>
+            <span class="reel-badge"><span class="live-dot" aria-hidden="true"></span> <span id="reel-badge">DotNotch · 60 FPS</span></span>
             <span class="reel-chapter-tag" id="reel-chapter-label">01 · Cápsula compacta</span>
           </div>
         </div>
 
         <div class="reel-controls">
-          <button type="button" class="ctrl-btn is-primary" id="reel-play" aria-label="Reproducir o pausar">⏸</button>
+          <button type="button" class="ctrl-btn is-primary" id="reel-play" aria-label="Reproducir o pausar demostración">Pausar</button>
 
           <div class="reel-scrubber-wrap">
-            <input type="range" id="reel-scrubber" min="0" max="1000" value="0" aria-label="Línea de tiempo del vídeo" />
+            <input type="range" id="reel-scrubber" min="0" max="1000" value="0" aria-label="Posición del vídeo" />
             <div class="reel-chapters" id="reel-chapters"></div>
           </div>
 
-          <span class="reel-time" id="reel-time">00:00 / 00:15</span>
-          <button type="button" class="ctrl-btn" id="reel-speed" title="Velocidad de reproducción">1× </button>
-          <button type="button" class="ctrl-btn" id="reel-export" title="Grabar y descargar vídeo .webm">⬇ .webm</button>
-          <a href="#" target="_blank" rel="noopener" class="ctrl-btn" id="reel-repo-link">Repo ↗</a>
+          <span class="reel-time" id="reel-time">00:00 / 00:16</span>
+          <button type="button" class="ctrl-btn" id="reel-speed" aria-label="Cambiar velocidad de reproducción">1×</button>
+          <button type="button" class="ctrl-btn" id="reel-export" data-i18n="btnExport">Descargar .webm</button>
+          <a href="#" target="_blank" rel="noopener" class="ctrl-btn" id="reel-repo-link" data-i18n="btnViewCode">Ver código</a>
         </div>
       </div>
     </section>
 
-    <!-- Section 2: HD Screenshots Gallery -->
-    <section class="section" id="gallery">
+    <!-- Selected Projects (Asymmetric Lead + 2-Column Grid) -->
+    <section class="section" id="projects" aria-labelledby="projects-heading">
       <div class="section-head">
         <div>
-          <span class="eyebrow"><span class="accent-dot"></span> <span data-i18n="galleryEyebrow">CAPTURAS HD · INTERFACES REALES</span></span>
-          <h2 data-i18n="galleryTitle">Galería de imágenes</h2>
+          <h2 id="projects-heading" data-i18n="projectsTitle">Proyectos seleccionados</h2>
+          <p class="section-desc" data-i18n="projectsDesc">Software publicado en abierto con enfoque en rendimiento, arquitectura limpia y diseño funcional.</p>
         </div>
-        <p class="section-note" data-i18n="galleryNote">Pulsa cualquier imagen para verla a pantalla completa.</p>
+        <div class="filter-pills" id="project-filters" role="group" aria-label="Filtrar proyectos por tecnología"></div>
+      </div>
+
+      <div class="projects-layout" id="projects-grid"></div>
+    </section>
+
+    <!-- HD Screenshots Contact Sheet -->
+    <section class="section" id="gallery" aria-labelledby="gallery-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="gallery-heading" data-i18n="galleryTitle">Capturas de interfaz</h2>
+          <p class="section-desc" data-i18n="galleryNote">Pulsa cualquier captura para inspeccionarla a tamaño completo con teclado o ratón.</p>
+        </div>
       </div>
 
       <div class="gallery-grid" id="gallery-grid"></div>
     </section>
 
-    <!-- Section 3: Featured Apps Bento Grid -->
-    <section class="section" id="projects">
+    <!-- AI-Augmented Engineering Process (True 3-Step Sequence) -->
+    <section class="section" id="workflow" aria-labelledby="workflow-heading">
       <div class="section-head">
         <div>
-          <span class="eyebrow"><span class="accent-dot"></span> <span data-i18n="projectsEyebrow">SOFTWARE PUBLICADO · OPEN SOURCE</span></span>
-          <h2 data-i18n="projectsTitle">Proyectos destacados</h2>
+          <h2 id="workflow-heading" data-i18n="workflowTitle">Desarrollo asistido por IA</h2>
+          <p class="section-desc" data-i18n="workflowNote">La IA acelera la ejecución; la arquitectura, el criterio técnico y la verificación final son humanas.</p>
         </div>
-        <div class="filter-pills" id="project-filters" role="group"></div>
       </div>
 
-      <div class="projects-grid" id="projects-grid"></div>
-    </section>
-
-    <!-- Section 4: AI-Augmented Engineering Workflow -->
-    <section class="section" id="workflow">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow"><span class="accent-dot"></span> <span data-i18n="workflowEyebrow">METODOLOGÍA · AI-AUGMENTED ENGINEERING</span></span>
-          <h2 data-i18n="workflowTitle">Cómo construyo software con IA</h2>
-        </div>
-        <p class="section-note" data-i18n="workflowNote">La IA acelera la ejecución; la arquitectura, el criterio y la verificación son humanas.</p>
-      </div>
-
-      <div class="workflow-grid" id="workflow-grid"></div>
+      <ol class="workflow-list" id="workflow-grid"></ol>
       <div class="notes-grid" id="workflow-notes"></div>
     </section>
 
-    <!-- Section 5: Stack & Telemetry -->
-    <section class="section" id="stack">
+    <!-- Hardware-Style Technical Specification Sheet -->
+    <section class="section" id="stack" aria-labelledby="stack-heading">
       <div class="section-head">
         <div>
-          <span class="eyebrow"><span class="accent-dot"></span> <span data-i18n="stackEyebrow">TELEMETRÍA TÉCNICA</span></span>
-          <h2 data-i18n="stackTitle">Stack &amp; herramientas</h2>
+          <h2 id="stack-heading" data-i18n="stackTitle">Stack técnico</h2>
+          <p class="section-desc" data-i18n="stackDesc">Tecnologías utilizadas en producción entre backend, aplicaciones de escritorio Windows y frontend.</p>
         </div>
       </div>
 
-      <div class="stack-grid" id="stack-grid"></div>
+      <div class="stack-sheet" id="stack-grid"></div>
     </section>
 
-    <!-- Section 5: Contact -->
-    <section class="section" id="contact">
-      <div class="bento-card contact-card">
+    <!-- Direct Contact -->
+    <section class="section contact-section" id="contact" aria-labelledby="contact-heading">
+      <div class="contact-inner">
         <div>
-          <span class="eyebrow"><span class="accent-dot"></span> <span data-i18n="contactEyebrow">CONTACTO DIRECTO</span></span>
-          <h2 data-i18n="contactTitle">¿Construimos algo rápido y con carácter?</h2>
-          <p class="contact-sub" data-i18n="contactSub">Abierto a proyectos de escritorio Windows (Rust/Tauri, C#/WPF), interfaces frontend y diseño de producto.</p>
+          <h2 id="contact-heading" data-i18n="contactTitle">Contacto</h2>
+          <p class="contact-sub" data-i18n="contactSub">Disponible para proyectos de desarrollo backend (Java/Spring Boot, C#/.NET), utilidades Windows (Rust/Tauri, WPF) e interfaces web.</p>
         </div>
         <div class="contact-actions">
-          <button type="button" class="btn-primary" id="btn-copy-email">angelva96@gmail.com · Copiar</button>
-          <a href="https://github.com/angelvear" target="_blank" rel="noopener" class="btn-ghost">GitHub @angelvear ↗</a>
+          <button type="button" class="btn-primary" id="btn-copy-email">Copiar angelva96@gmail.com</button>
+          <a href="https://github.com/angelvear" target="_blank" rel="noopener" class="btn-secondary">Perfil de GitHub</a>
         </div>
       </div>
     </section>
@@ -199,18 +186,18 @@
 
   <footer class="footer">
     <span>© 2026 Ángel Velasco (@angelvear)</span>
-    <span>Dot Matrix &amp; Bento UI · HTML5 / CSS3 / Vanilla JS</span>
+    <span>HTML5 · CSS3 · Vanilla JS</span>
   </footer>
 
-  <!-- Fullscreen Lightbox Dialog -->
-  <dialog class="lightbox" id="lightbox">
+  <!-- Accessible Fullscreen Lightbox -->
+  <dialog class="lightbox" id="lightbox" aria-label="Visor de captura a pantalla completa">
     <div class="lightbox-inner">
       <div class="lightbox-bar">
         <span id="lb-caption">Captura</span>
         <div class="lightbox-btns">
-          <button type="button" class="ctrl-btn" id="lb-prev" aria-label="Anterior">←</button>
-          <button type="button" class="ctrl-btn" id="lb-next" aria-label="Siguiente">→</button>
-          <button type="button" class="ctrl-btn" id="lb-close" aria-label="Cerrar">✕</button>
+          <button type="button" class="ctrl-btn" id="lb-prev" aria-label="Imagen anterior">Anterior</button>
+          <button type="button" class="ctrl-btn" id="lb-next" aria-label="Imagen siguiente">Siguiente</button>
+          <button type="button" class="ctrl-btn" id="lb-close" aria-label="Cerrar visor">Cerrar</button>
         </div>
       </div>
       <img id="lb-img" src="" alt="" />

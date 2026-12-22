@@ -7,7 +7,7 @@
 
   const state = {
     lang: localStorage.getItem("portfolio.lang") || "es",
-    preset: localStorage.getItem("portfolio.preset") || "carbon",
+    surface: localStorage.getItem("portfolio.surface") || "dark",
     filter: "all",
     reelId: "dotnotch",
     playing: true,
@@ -25,26 +25,28 @@
     showToast._t = setTimeout(() => el.classList.remove("is-show"), 2400);
   }
 
-  function applyPreset(key) {
-    const p = DATA.presets[key] || DATA.presets.carbon;
-    state.preset = key;
-    localStorage.setItem("portfolio.preset", key);
-    document.documentElement.setAttribute("data-surface", p.surface);
-    document.documentElement.style.setProperty("--accent", p.accent);
-    document.documentElement.style.setProperty("--accent-soft", p.soft);
-    document.querySelectorAll(".swatch").forEach((b) => b.classList.toggle("is-active", b.dataset.preset === key));
+  function applySurface(surface) {
+    state.surface = surface === "light" ? "light" : "dark";
+    localStorage.setItem("portfolio.surface", state.surface);
+    document.documentElement.setAttribute("data-surface", state.surface);
+    const dict = DATA.i18n[state.lang] || DATA.i18n.es;
+    const btn = $("btn-theme");
+    btn.setAttribute("aria-pressed", state.surface === "dark" ? "true" : "false");
+    $("theme-label").textContent = state.surface === "dark" ? dict.themeDark : dict.themeLight;
   }
 
   function applyLang(lang) {
-    state.lang = lang;
-    localStorage.setItem("portfolio.lang", lang);
-    document.documentElement.lang = lang;
-    $("btn-lang").textContent = lang.toUpperCase();
-    const dict = DATA.i18n[lang] || DATA.i18n.es;
+    state.lang = lang === "en" ? "en" : "es";
+    localStorage.setItem("portfolio.lang", state.lang);
+    document.documentElement.lang = state.lang;
+    $("btn-lang").textContent = state.lang.toUpperCase();
+    const dict = DATA.i18n[state.lang];
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.getAttribute("data-i18n");
       if (dict[k]) el.textContent = dict[k];
     });
+    $("theme-label").textContent = state.surface === "dark" ? dict.themeDark : dict.themeLight;
+    $("reel-play").textContent = state.playing ? dict.btnPause : dict.btnPlay;
     renderFilters();
     renderProjects();
     renderWorkflow();
@@ -55,15 +57,6 @@
     const hh = String(now.getHours()).padStart(2, "0");
     const mm = String(now.getMinutes()).padStart(2, "0");
     $("nav-clock").textContent = `${hh}:${mm}`;
-  }
-
-  function hydrateDotMeters() {
-    document.querySelectorAll(".dot-meter[data-dots]").forEach((el) => {
-      const lit = Number(el.getAttribute("data-dots")) || 0;
-      let html = "";
-      for (let i = 0; i < 8; i++) html += `<span class="${i < lit ? "on" : ""}"></span>`;
-      el.innerHTML = html;
-    });
   }
 
   function renderGallery() {
@@ -87,7 +80,10 @@
       { id: "web", label: dict.filterWeb },
     ];
     $("project-filters").innerHTML = defs
-      .map((f) => `<button type="button" class="fpill${state.filter === f.id ? " is-active" : ""}" data-filter="${f.id}">${f.label}</button>`)
+      .map(
+        (f) =>
+          `<button type="button" class="fpill${state.filter === f.id ? " is-active" : ""}" aria-pressed="${state.filter === f.id}" data-filter="${f.id}">${f.label}</button>`
+      )
       .join("");
   }
 
@@ -96,27 +92,34 @@
     const list = state.filter === "all" ? DATA.projects : DATA.projects.filter((p) => p.category === state.filter);
 
     $("projects-grid").innerHTML = list
-      .map((p) => {
+      .map((p, idx) => {
         let dots = "";
         for (let i = 0; i < 8; i++) dots += `<span class="${i < p.dots ? "on" : ""}"></span>`;
         const desc = state.lang === "en" ? p.en : p.es;
-        const starText = p.stars > 0 ? `★ ${p.stars}` : "OPEN SOURCE";
+        const starText = p.stars > 0 ? `★ ${p.stars}` : "Open source";
+        const isLead = state.filter === "all" && idx === 0 && p.featured;
+
+        const mediaHtml = isLead
+          ? `<div class="proj-media"><img src="${p.image}" alt="Captura de ${p.name}" loading="lazy" /></div>`
+          : "";
+
         return (
-          `<article class="proj-card">` +
-            `<div>` +
+          `<article class="proj-card${isLead ? " is-featured" : ""}">` +
+            mediaHtml +
+            `<div class="proj-body">` +
               `<div class="proj-top">` +
-                `<span class="proj-badge"><span class="accent-dot" style="background:${p.accent}"></span> ${p.badge}</span>` +
-                `<span class="proj-badge">${starText}</span>` +
+                `<span>${p.version}</span>` +
+                `<span>${starText}</span>` +
               `</div>` +
               `<h3>${p.name}</h3>` +
               `<p>${desc}</p>` +
-            `</div>` +
-            `<div class="proj-tags">${p.tags.map((t) => `<span class="tag-chip">${t}</span>`).join("")}</div>` +
-            `<div class="proj-footer">` +
-              `<div class="dot-meter">${dots}</div>` +
-              `<div class="proj-links">` +
-                `<button type="button" class="ctrl-btn" data-watch-reel="${p.reelId}">${dict.btnWatch}</button>` +
-                `<a href="${p.repo}" target="_blank" rel="noopener" class="ctrl-btn">${dict.btnRepo}</a>` +
+              `<div class="proj-tags">${p.tags.map((t) => `<span class="tag-chip">${t}</span>`).join("")}</div>` +
+              `<div class="proj-footer">` +
+                `<div class="dot-meter" aria-hidden="true">${dots}</div>` +
+                `<div class="proj-links">` +
+                  `<button type="button" class="ctrl-btn" data-watch-reel="${p.reelId}">${dict.btnWatch}</button>` +
+                  `<a href="${p.repo}" target="_blank" rel="noopener" class="ctrl-btn">${dict.btnRepo}</a>` +
+                `</div>` +
               `</div>` +
             `</div>` +
           `</article>`
@@ -130,12 +133,11 @@
     $("workflow-grid").innerHTML = DATA.workflow
       .map(
         (w) =>
-          `<article class="wf-card">` +
-            `<span class="wf-step">${w.step}</span>` +
+          `<li class="wf-item">` +
+            `<span class="wf-num" aria-hidden="true">${w.num}</span>` +
             `<h3>${isEn ? w.enTitle : w.esTitle}</h3>` +
             `<p>${isEn ? w.enBody : w.esBody}</p>` +
-            `<div class="proj-tags">${w.tags.map((t) => `<span class="tag-chip">${t}</span>`).join("")}</div>` +
-          `</article>`
+          `</li>`
       )
       .join("");
 
@@ -143,7 +145,7 @@
       .map(
         (n) =>
           `<article class="note-card">` +
-            `<span class="eyebrow"><span class="accent-dot"></span> ${n.badge}</span>` +
+            `<span class="note-label">${n.label}</span>` +
             `<strong>${isEn ? n.enTitle : n.esTitle}</strong>` +
             `<p>${isEn ? n.enBody : n.esBody}</p>` +
           `</article>`
@@ -157,15 +159,13 @@
         const rows = col.items
           .map((it) => {
             let dots = "";
-            for (let i = 0; i < 8; i++) {
-              dots += `<span class="${i < it.dots ? "on" : ""}" style="${i < it.dots ? `background:${col.accent}` : ""}"></span>`;
-            }
-            return `<div class="stack-row"><span>${it.label}</span><div class="dot-meter">${dots}</div></div>`;
+            for (let i = 0; i < 8; i++) dots += `<span class="${i < it.dots ? "on" : ""}"></span>`;
+            return `<div class="stack-row"><span>${it.label}</span><div class="dot-meter" aria-hidden="true">${dots}</div></div>`;
           })
           .join("");
         return (
-          `<div class="bento-card stack-col">` +
-            `<span class="eyebrow"><span class="accent-dot" style="background:${col.accent}"></span> ${col.title}</span>` +
+          `<div class="stack-col">` +
+            `<h3 class="stack-title">${col.title}</h3>` +
             rows +
           `</div>`
         );
@@ -180,31 +180,34 @@
 
   function renderReelTabs() {
     $("reel-tabs").innerHTML = ENGINE.reels
-      .map((r) => `<button type="button" class="rtab${r.id === state.reelId ? " is-active" : ""}" data-reel="${r.id}">${r.name}</button>`)
+      .map(
+        (r) =>
+          `<button type="button" role="tab" aria-selected="${r.id === state.reelId}" class="rtab${r.id === state.reelId ? " is-active" : ""}" data-reel="${r.id}">${r.name}</button>`
+      )
       .join("");
   }
 
   function renderReelChapters() {
     const reel = getCurrentReel();
     $("reel-repo-link").href = reel.repo;
-    $("reel-badge").textContent = `${reel.name.toUpperCase()} · REEL 60FPS`;
+    $("reel-badge").textContent = `${reel.name} · 60 FPS`;
     $("reel-chapters").innerHTML = reel.chapters
       .map((c, i) => `<button type="button" class="chap-pill" data-chap-at="${c.at}" data-chap-idx="${i}">${c.label}</button>`)
       .join("");
   }
 
   function selectReel(id) {
+    const dict = DATA.i18n[state.lang];
     state.reelId = id;
     state.time = 0;
     state.playing = true;
-    $("reel-play").textContent = "⏸";
+    $("reel-play").textContent = dict.btnPause;
     renderReelTabs();
     renderReelChapters();
   }
 
   function fmtTime(sec) {
-    const s = Math.floor(sec);
-    return `00:${String(s).padStart(2, "0")}`;
+    return `00:${String(Math.floor(sec)).padStart(2, "0")}`;
   }
 
   function startReelLoop() {
@@ -242,14 +245,14 @@
     if (state.recording) return;
     const canvas = $("reel-canvas");
     if (typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
-      showToast("Tu navegador no soporta grabación .webm");
+      showToast("Este navegador no soporta grabación .webm");
       return;
     }
     const reel = getCurrentReel();
     state.recording = true;
     state.time = 0;
     state.playing = true;
-    $("reel-export").textContent = "⏺ Grabando…";
+    $("reel-export").textContent = "Grabando…";
 
     const stream = canvas.captureStream(30);
     const chunks = [];
@@ -264,7 +267,7 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
       state.recording = false;
-      $("reel-export").textContent = "⬇ .webm";
+      $("reel-export").textContent = DATA.i18n[state.lang].btnExport;
       showToast(`Vídeo ${reel.id}-demo-reel.webm descargado`);
     };
     rec.start();
@@ -277,13 +280,13 @@
     const item = DATA.gallery[state.lbIdx];
     $("lb-img").src = item.src;
     $("lb-img").alt = item.title;
-    $("lb-caption").textContent = `${item.title} · ${item.tag}`;
+    $("lb-caption").textContent = `${item.title} (${item.tag})`;
     const dlg = $("lightbox");
     if (!dlg.open) dlg.showModal();
   }
 
   async function syncGitHub() {
-    $("btn-sync-gh").textContent = "↻ Sincronizando…";
+    $("btn-sync-gh").textContent = "Sincronizando…";
     try {
       const [uRes, rRes] = await Promise.all([
         fetch(`https://api.github.com/users/${DATA.username}`),
@@ -299,27 +302,28 @@
         stars += s;
         map[r.name] = s;
       });
-      $("stat-repos").textContent = String(user.public_repos || 24);
+      $("stat-repos").textContent = String(user.public_repos || 25);
       $("stat-stars").textContent = String(stars);
-      $("stat-sync-note").textContent = "Sync en vivo · OK";
+      $("stat-sync-note").textContent = "Sincronizado con api.github.com";
       DATA.projects.forEach((p) => { if (map[p.slug] != null) p.stars = map[p.slug]; });
       renderProjects();
-      showToast("Métricas sincronizadas desde GitHub");
+      showToast("Datos sincronizados desde GitHub");
     } catch (_) {
-      showToast("No se pudo conectar con api.github.com");
+      showToast("No se pudo conectar con GitHub");
     } finally {
       $("btn-sync-gh").textContent = DATA.i18n[state.lang].btnSync;
     }
   }
 
   function bindEvents() {
-    document.querySelectorAll(".swatch").forEach((b) => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
+    $("btn-theme").addEventListener("click", () => applySurface(state.surface === "dark" ? "light" : "dark"));
     $("btn-lang").addEventListener("click", () => applyLang(state.lang === "es" ? "en" : "es"));
     $("btn-sync-gh").addEventListener("click", syncGitHub);
 
     $("reel-play").addEventListener("click", () => {
+      const dict = DATA.i18n[state.lang];
       state.playing = !state.playing;
-      $("reel-play").textContent = state.playing ? "⏸" : "▶";
+      $("reel-play").textContent = state.playing ? dict.btnPause : dict.btnPlay;
     });
     $("reel-speed").addEventListener("click", () => {
       state.speed = state.speed === 1 ? 1.5 : 1;
@@ -335,6 +339,10 @@
     $("lb-next").addEventListener("click", () => openLightbox(state.lbIdx + 1));
     $("lb-close").addEventListener("click", () => $("lightbox").close());
     $("lightbox").addEventListener("click", (e) => { if (e.target === $("lightbox")) $("lightbox").close(); });
+    $("lightbox").addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") openLightbox(state.lbIdx - 1);
+      if (e.key === "ArrowRight") openLightbox(state.lbIdx + 1);
+    });
 
     $("btn-copy-email").addEventListener("click", async () => {
       try {
@@ -368,11 +376,10 @@
   }
 
   function init() {
-    applyPreset(state.preset);
+    applySurface(state.surface);
     applyLang(state.lang);
     tickClock();
     setInterval(tickClock, 1000);
-    hydrateDotMeters();
     renderGallery();
     renderStack();
     renderReelTabs();
