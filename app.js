@@ -47,6 +47,7 @@
     });
     renderFilters();
     renderProjects();
+    renderWorkflow();
   }
 
   function tickClock() {
@@ -121,6 +122,32 @@
           `</article>`
         );
       })
+      .join("");
+  }
+
+  function renderWorkflow() {
+    const isEn = state.lang === "en";
+    $("workflow-grid").innerHTML = DATA.workflow
+      .map(
+        (w) =>
+          `<article class="wf-card">` +
+            `<span class="wf-step">${w.step}</span>` +
+            `<h3>${isEn ? w.enTitle : w.esTitle}</h3>` +
+            `<p>${isEn ? w.enBody : w.esBody}</p>` +
+            `<div class="proj-tags">${w.tags.map((t) => `<span class="tag-chip">${t}</span>`).join("")}</div>` +
+          `</article>`
+      )
+      .join("");
+
+    $("workflow-notes").innerHTML = DATA.engineeringNotes
+      .map(
+        (n) =>
+          `<article class="note-card">` +
+            `<span class="eyebrow"><span class="accent-dot"></span> ${n.badge}</span>` +
+            `<strong>${isEn ? n.enTitle : n.esTitle}</strong>` +
+            `<p>${isEn ? n.enBody : n.esBody}</p>` +
+          `</article>`
+      )
       .join("");
   }
 

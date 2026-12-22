@@ -631,6 +631,53 @@ button { font: inherit; color: inherit; }
 
 .proj-links { display: inline-flex; gap: 6px; }
 
+/* AI-Augmented Engineering Workflow */
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+}
+
+.wf-step {
+  font-family: "Geist Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+}
+
+.wf-card h3 { margin: 0; font-size: 17px; letter-spacing: -0.02em; }
+.wf-card p { margin: 0; font-size: 13px; color: var(--muted); }
+
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.note-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--glass-inner);
+  border: 1px dashed var(--glass-border);
+}
+
+.note-card strong { font-size: 14px; }
+.note-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+
 /* Stack Bento */
 .stack-grid {
   display: grid;
@@ -740,6 +787,6 @@ button { font: inherit; color: inherit; }
 .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 @media (max-width: 860px) {
-  .hero-bento, .projects-grid, .stack-grid, .gallery-grid { grid-template-columns: 1fr; }
+  .hero-bento, .projects-grid, .stack-grid, .gallery-grid, .workflow-grid, .notes-grid { grid-template-columns: 1fr; }
   .notch-links { display: none; }
 }
