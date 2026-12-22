@@ -13,7 +13,6 @@
   />
   <link rel="stylesheet" href="styles.css" />
   <script defer src="data.js"></script>
-  <script defer src="demos.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -84,37 +83,38 @@
       </aside>
     </section>
 
-    <!-- Focal Element: Interactive Video Reel Theater -->
+    <!-- Focal Element: Real Live Interactive App Showcase -->
     <section class="section" id="reels" aria-labelledby="reels-heading">
       <div class="section-head">
         <div>
-          <h2 id="reels-heading" data-i18n="reelsTitle">Apps en funcionamiento</h2>
-          <p class="section-desc" data-i18n="reelsDesc">Demostraciones interactivas a 60 FPS con navegación por capítulos y exportación directa a vídeo .webm.</p>
+          <h2 id="reels-heading" data-i18n="reelsTitle">Apps reales en vivo</h2>
+          <p class="section-desc" data-i18n="reelsDesc">Prueba directamente las interfaces reales embebidas (sin simulaciones) o activa el tour automático.</p>
         </div>
         <div class="reel-tabs" id="reel-tabs" role="tablist" aria-label="Seleccionar aplicación"></div>
       </div>
 
       <div class="reel-theater">
-        <div class="reel-canvas-wrap">
-          <canvas id="reel-canvas" width="1120" height="630" aria-label="Demostración en vídeo de la aplicación seleccionada"></canvas>
-          <div class="reel-hud-top">
-            <span class="reel-badge"><span class="live-dot" aria-hidden="true"></span> <span id="reel-badge">DotNotch · 60 FPS</span></span>
-            <span class="reel-chapter-tag" id="reel-chapter-label">01 · Cápsula compacta</span>
+        <div class="live-stage-wrap">
+          <iframe
+            id="live-frame"
+            class="live-frame"
+            src="apps/dotnotch/index.html"
+            title="Vista en vivo de la aplicación"
+            loading="eager"
+          ></iframe>
+          <div id="live-static" class="live-static" hidden>
+            <img id="live-static-img" src="media/gestorarchivos-shot.jpg" alt="Captura real de gestorArchivos" />
+            <p id="live-static-note" class="live-static-note"></p>
           </div>
         </div>
 
         <div class="reel-controls">
-          <button type="button" class="ctrl-btn is-primary" id="reel-play" aria-label="Reproducir o pausar demostración">Pausar</button>
-
-          <div class="reel-scrubber-wrap">
-            <input type="range" id="reel-scrubber" min="0" max="1000" value="0" aria-label="Posición del vídeo" />
-            <div class="reel-chapters" id="reel-chapters"></div>
+          <button type="button" class="ctrl-btn is-primary" id="btn-autotour" aria-pressed="false" data-i18n="btnTour">Tour automático</button>
+          <span class="reel-status" id="live-status">App real interactiva · Haz clic dentro para probarla</span>
+          <div class="reel-actions-right">
+            <a href="apps/dotnotch/index.html" target="_blank" rel="noopener" class="ctrl-btn" id="live-open-link" data-i18n="btnOpenFull">Abrir completa</a>
+            <a href="https://github.com/angelvear/nothingNotch" target="_blank" rel="noopener" class="ctrl-btn" id="reel-repo-link" data-i18n="btnViewCode">Ver código</a>
           </div>
-
-          <span class="reel-time" id="reel-time">00:00 / 00:16</span>
-          <button type="button" class="ctrl-btn" id="reel-speed" aria-label="Cambiar velocidad de reproducción">1×</button>
-          <button type="button" class="ctrl-btn" id="reel-export" data-i18n="btnExport">Descargar .webm</button>
-          <a href="#" target="_blank" rel="noopener" class="ctrl-btn" id="reel-repo-link" data-i18n="btnViewCode">Ver código</a>
         </div>
       </div>
     </section>

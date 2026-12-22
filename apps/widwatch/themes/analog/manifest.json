@@ -1,0 +1,11 @@
+{
+  "name": "Analógico clásico",
+  "nameEn": "Classic Analog",
+  "description": "Esfera con segundero de barrido suave a 60 fps.",
+  "descriptionEn": "Classic dial with a smooth 60 fps sweeping second hand.",
+  "author": "Ángel Velasco Arjona",
+  "version": "1.0.0",
+  "license": "MIT",
+  "size": { "width": 230, "height": 230 },
+  "tick": "frame"
+}

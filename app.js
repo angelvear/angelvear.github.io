@@ -2,19 +2,16 @@
   "use strict";
 
   const DATA = window.PORTFOLIO_DATA;
-  const ENGINE = window.REEL_ENGINE;
   const $ = (id) => document.getElementById(id);
 
   const state = {
     lang: localStorage.getItem("portfolio.lang") || "es",
     surface: localStorage.getItem("portfolio.surface") || "dark",
     filter: "all",
-    reelId: "dotnotch",
-    playing: true,
-    speed: 1,
-    time: 0,
+    appId: "dotnotch",
+    tourTimer: null,
+    tourIdx: 0,
     lbIdx: 0,
-    recording: false,
   };
 
   function showToast(msg) {
@@ -46,7 +43,8 @@
       if (dict[k]) el.textContent = dict[k];
     });
     $("theme-label").textContent = state.surface === "dark" ? dict.themeDark : dict.themeLight;
-    $("reel-play").textContent = state.playing ? dict.btnPause : dict.btnPlay;
+    updateTourButton();
+    updateLiveStatus();
     renderFilters();
     renderProjects();
     renderWorkflow();
@@ -59,6 +57,101 @@
     $("nav-clock").textContent = `${hh}:${mm}`;
   }
 
+  /* ---------- Live Embedded Apps & Auto-Tour ---------- */
+  function getCurrentApp() {
+    return DATA.liveApps.find((a) => a.id === state.appId) || DATA.liveApps[0];
+  }
+
+  function stopAutoTour() {
+    if (state.tourTimer) {
+      clearInterval(state.tourTimer);
+      state.tourTimer = null;
+    }
+    updateTourButton();
+  }
+
+  function updateTourButton() {
+    const app = getCurrentApp();
+    const dict = DATA.i18n[state.lang];
+    const btn = $("btn-autotour");
+    const supported = Array.isArray(app.tourSteps) && app.tourSteps.length > 0;
+    btn.disabled = !supported;
+    btn.setAttribute("aria-pressed", state.tourTimer ? "true" : "false");
+    btn.textContent = state.tourTimer ? dict.btnTourStop : dict.btnTour;
+  }
+
+  function updateLiveStatus() {
+    const app = getCurrentApp();
+    const text = state.lang === "en" ? app.enStatus : app.esStatus;
+    $("live-status").textContent = text;
+    if (app.type === "static") {
+      $("live-static-note").textContent = text;
+    }
+  }
+
+  function startAutoTour() {
+    const app = getCurrentApp();
+    if (!app.tourSteps || app.tourSteps.length === 0) return;
+    stopAutoTour();
+    state.tourIdx = 0;
+
+    const step = () => {
+      const frame = $("live-frame");
+      try {
+        const doc = frame.contentDocument;
+        if (!doc) return;
+        const sel = app.tourSteps[state.tourIdx % app.tourSteps.length];
+        const target = doc.querySelector(sel);
+        if (target) target.click();
+        state.tourIdx += 1;
+      } catch (_) {
+        stopAutoTour();
+      }
+    };
+
+    step();
+    state.tourTimer = setInterval(step, 2800);
+    updateTourButton();
+  }
+
+  function renderLiveTabs() {
+    $("reel-tabs").innerHTML = DATA.liveApps
+      .map(
+        (a) =>
+          `<button type="button" role="tab" aria-selected="${a.id === state.appId}" class="rtab${a.id === state.appId ? " is-active" : ""}" data-live-app="${a.id}">${a.name}</button>`
+      )
+      .join("");
+  }
+
+  function selectLiveApp(id) {
+    stopAutoTour();
+    state.appId = id;
+    const app = getCurrentApp();
+    const frame = $("live-frame");
+    const stat = $("live-static");
+
+    $("reel-repo-link").href = app.repo;
+    if (app.type === "iframe") {
+      stat.hidden = true;
+      frame.hidden = false;
+      frame.src = app.src;
+      frame.title = `Vista en vivo de ${app.name}`;
+      $("live-open-link").href = app.src;
+      $("live-open-link").hidden = false;
+    } else {
+      frame.hidden = true;
+      stat.hidden = false;
+      $("live-static-img").src = app.image;
+      $("live-static-img").alt = `Captura real de ${app.name}`;
+      $("live-open-link").hidden = true;
+    }
+
+    renderLiveTabs();
+    updateTourButton();
+    updateLiveStatus();
+  }
+
+  /* ---------- Gallery, Projects, Workflow, Stack ---------- */
   function renderGallery() {
     $("gallery-grid").innerHTML = DATA.gallery
       .map(
@@ -173,107 +266,6 @@
       .join("");
   }
 
-  /* ---------- Video Reel Controller ---------- */
-  function getCurrentReel() {
-    return ENGINE.reels.find((r) => r.id === state.reelId) || ENGINE.reels[0];
-  }
-
-  function renderReelTabs() {
-    $("reel-tabs").innerHTML = ENGINE.reels
-      .map(
-        (r) =>
-          `<button type="button" role="tab" aria-selected="${r.id === state.reelId}" class="rtab${r.id === state.reelId ? " is-active" : ""}" data-reel="${r.id}">${r.name}</button>`
-      )
-      .join("");
-  }
-
-  function renderReelChapters() {
-    const reel = getCurrentReel();
-    $("reel-repo-link").href = reel.repo;
-    $("reel-badge").textContent = `${reel.name} · 60 FPS`;
-    $("reel-chapters").innerHTML = reel.chapters
-      .map((c, i) => `<button type="button" class="chap-pill" data-chap-at="${c.at}" data-chap-idx="${i}">${c.label}</button>`)
-      .join("");
-  }
-
-  function selectReel(id) {
-    const dict = DATA.i18n[state.lang];
-    state.reelId = id;
-    state.time = 0;
-    state.playing = true;
-    $("reel-play").textContent = dict.btnPause;
-    renderReelTabs();
-    renderReelChapters();
-  }
-
-  function fmtTime(sec) {
-    return `00:${String(Math.floor(sec)).padStart(2, "0")}`;
-  }
-
-  function startReelLoop() {
-    const canvas = $("reel-canvas");
-    const ctx = canvas.getContext("2d");
-    let last = performance.now();
-
-    function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      const reel = getCurrentReel();
-
-      if (state.playing) {
-        state.time = (state.time + dt * state.speed) % reel.duration;
-      }
-
-      ENGINE.renderFrame(ctx, reel.id, state.time);
-
-      $("reel-scrubber").value = String(Math.round((state.time / reel.duration) * 1000));
-      $("reel-time").textContent = `${fmtTime(state.time)} / ${fmtTime(reel.duration)}`;
-
-      let activeIdx = 0;
-      reel.chapters.forEach((c, i) => {
-        if (state.time >= c.at) activeIdx = i;
-      });
-      $("reel-chapter-label").textContent = reel.chapters[activeIdx].label;
-      document.querySelectorAll(".chap-pill").forEach((el, i) => el.classList.toggle("is-active", i === activeIdx));
-
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  function exportCurrentReelWebm() {
-    if (state.recording) return;
-    const canvas = $("reel-canvas");
-    if (typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
-      showToast("Este navegador no soporta grabación .webm");
-      return;
-    }
-    const reel = getCurrentReel();
-    state.recording = true;
-    state.time = 0;
-    state.playing = true;
-    $("reel-export").textContent = "Grabando…";
-
-    const stream = canvas.captureStream(30);
-    const chunks = [];
-    const rec = new MediaRecorder(stream, { mimeType: "video/webm" });
-    rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-    rec.onstop = () => {
-      const blob = new Blob(chunks, { type: "video/webm" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${reel.id}-demo-reel.webm`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
-      state.recording = false;
-      $("reel-export").textContent = DATA.i18n[state.lang].btnExport;
-      showToast(`Vídeo ${reel.id}-demo-reel.webm descargado`);
-    };
-    rec.start();
-    setTimeout(() => rec.stop(), Math.min(8000, reel.duration * 1000));
-  }
-
   /* ---------- Lightbox ---------- */
   function openLightbox(idx) {
     state.lbIdx = (idx + DATA.gallery.length) % DATA.gallery.length;
@@ -320,20 +312,10 @@
     $("btn-lang").addEventListener("click", () => applyLang(state.lang === "es" ? "en" : "es"));
     $("btn-sync-gh").addEventListener("click", syncGitHub);
 
-    $("reel-play").addEventListener("click", () => {
-      const dict = DATA.i18n[state.lang];
-      state.playing = !state.playing;
-      $("reel-play").textContent = state.playing ? dict.btnPause : dict.btnPlay;
+    $("btn-autotour").addEventListener("click", () => {
+      if (state.tourTimer) stopAutoTour();
+      else startAutoTour();
     });
-    $("reel-speed").addEventListener("click", () => {
-      state.speed = state.speed === 1 ? 1.5 : 1;
-      $("reel-speed").textContent = `${state.speed}×`;
-    });
-    $("reel-scrubber").addEventListener("input", (e) => {
-      const reel = getCurrentReel();
-      state.time = (Number(e.target.value) / 1000) * reel.duration;
-    });
-    $("reel-export").addEventListener("click", exportCurrentReelWebm);
 
     $("lb-prev").addEventListener("click", () => openLightbox(state.lbIdx - 1));
     $("lb-next").addEventListener("click", () => openLightbox(state.lbIdx + 1));
@@ -354,18 +336,15 @@
     });
 
     document.addEventListener("click", (e) => {
-      const rtab = e.target.closest("[data-reel]");
-      if (rtab) { selectReel(rtab.dataset.reel); return; }
-
-      const chap = e.target.closest("[data-chap-at]");
-      if (chap) { state.time = Number(chap.dataset.chapAt) || 0; return; }
+      const tab = e.target.closest("[data-live-app]");
+      if (tab) { selectLiveApp(tab.dataset.liveApp); return; }
 
       const fpill = e.target.closest("[data-filter]");
       if (fpill) { state.filter = fpill.dataset.filter; renderFilters(); renderProjects(); return; }
 
       const watch = e.target.closest("[data-watch-reel]");
       if (watch) {
-        selectReel(watch.dataset.watchReel);
+        selectLiveApp(watch.dataset.watchReel);
         $("reels").scrollIntoView({ behavior: "smooth" });
         return;
       }
@@ -382,10 +361,8 @@
     setInterval(tickClock, 1000);
     renderGallery();
     renderStack();
-    renderReelTabs();
-    renderReelChapters();
+    selectLiveApp("dotnotch");
     bindEvents();
-    startReelLoop();
   }
 
   init();
