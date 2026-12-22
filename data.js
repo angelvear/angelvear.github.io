@@ -190,6 +190,16 @@ window.PORTFOLIO_DATA = {
   ],
   stack: [
     {
+      title: "BACKEND",
+      accent: "#D97706",
+      items: [
+        { label: "Java", dots: 7 },
+        { label: "C#", dots: 7 },
+        { label: "Spring Boot", dots: 7 },
+        { label: "Bootstrap", dots: 7 },
+      ],
+    },
+    {
       title: "DESKTOP & SYSTEMS",
       accent: "#D71921",
       items: [
