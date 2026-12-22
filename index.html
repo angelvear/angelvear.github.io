@@ -83,36 +83,39 @@
       </aside>
     </section>
 
-    <!-- Focal Element: Real Live Interactive App Showcase -->
+    <!-- Focal Element: Real Recorded MP4 Video Showcase -->
     <section class="section" id="reels" aria-labelledby="reels-heading">
       <div class="section-head">
         <div>
-          <h2 id="reels-heading" data-i18n="reelsTitle">Apps reales en vivo</h2>
-          <p class="section-desc" data-i18n="reelsDesc">Prueba directamente las interfaces reales embebidas (sin simulaciones) o activa el tour automático.</p>
+          <h2 id="reels-heading" data-i18n="reelsTitle">Apps en funcionamiento</h2>
+          <p class="section-desc" data-i18n="reelsDesc">Grabaciones reales de las aplicaciones ejecutándose en Windows.</p>
         </div>
-        <div class="reel-tabs" id="reel-tabs" role="tablist" aria-label="Seleccionar aplicación"></div>
+        <div class="reel-tabs" id="reel-tabs" role="tablist" aria-label="Seleccionar vídeo de aplicación"></div>
       </div>
 
       <div class="reel-theater">
-        <div class="live-stage-wrap">
-          <iframe
-            id="live-frame"
-            class="live-frame"
-            src="apps/dotnotch/index.html"
-            title="Vista en vivo de la aplicación"
-            loading="eager"
-          ></iframe>
-          <div id="live-static" class="live-static" hidden>
-            <img id="live-static-img" src="media/gestorarchivos-shot.jpg" alt="Captura real de gestorArchivos" />
-            <p id="live-static-note" class="live-static-note"></p>
-          </div>
+        <div class="video-stage-wrap">
+          <video
+            id="demo-video"
+            class="demo-video"
+            src="media/dotnotch.mp4"
+            poster="media/dotnotch-preview.png"
+            controls
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          ></video>
         </div>
 
         <div class="reel-controls">
-          <button type="button" class="ctrl-btn is-primary" id="btn-autotour" aria-pressed="false" data-i18n="btnTour">Tour automático</button>
-          <span class="reel-status" id="live-status">App real interactiva · Haz clic dentro para probarla</span>
+          <div class="reel-actions-left">
+            <button type="button" class="ctrl-btn is-primary" id="btn-vid-play" data-i18n="btnPause">Pausar</button>
+            <button type="button" class="ctrl-btn" id="btn-vid-speed" aria-label="Cambiar velocidad de reproducción">1×</button>
+          </div>
+          <span class="reel-status" id="video-status">DotNotch — Grabación real en Windows</span>
           <div class="reel-actions-right">
-            <a href="apps/dotnotch/index.html" target="_blank" rel="noopener" class="ctrl-btn" id="live-open-link" data-i18n="btnOpenFull">Abrir completa</a>
             <a href="https://github.com/angelvear/nothingNotch" target="_blank" rel="noopener" class="ctrl-btn" id="reel-repo-link" data-i18n="btnViewCode">Ver código</a>
           </div>
         </div>

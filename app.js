@@ -8,9 +8,8 @@
     lang: localStorage.getItem("portfolio.lang") || "es",
     surface: localStorage.getItem("portfolio.surface") || "dark",
     filter: "all",
-    appId: "dotnotch",
-    tourTimer: null,
-    tourIdx: 0,
+    videoId: "dotnotch",
+    speed: 1,
     lbIdx: 0,
   };
 
@@ -43,8 +42,7 @@
       if (dict[k]) el.textContent = dict[k];
     });
     $("theme-label").textContent = state.surface === "dark" ? dict.themeDark : dict.themeLight;
-    updateTourButton();
-    updateLiveStatus();
+    updateVideoUI();
     renderFilters();
     renderProjects();
     renderWorkflow();
@@ -57,98 +55,44 @@
     $("nav-clock").textContent = `${hh}:${mm}`;
   }
 
-  /* ---------- Live Embedded Apps & Auto-Tour ---------- */
-  function getCurrentApp() {
-    return DATA.liveApps.find((a) => a.id === state.appId) || DATA.liveApps[0];
+  /* ---------- Native HTML5 MP4 Video Player ---------- */
+  function getCurrentVideo() {
+    return DATA.videos.find((v) => v.id === state.videoId) || DATA.videos[0];
   }
 
-  function stopAutoTour() {
-    if (state.tourTimer) {
-      clearInterval(state.tourTimer);
-      state.tourTimer = null;
-    }
-    updateTourButton();
-  }
-
-  function updateTourButton() {
-    const app = getCurrentApp();
+  function updateVideoUI() {
+    const v = getCurrentVideo();
+    const vid = $("demo-video");
     const dict = DATA.i18n[state.lang];
-    const btn = $("btn-autotour");
-    const supported = Array.isArray(app.tourSteps) && app.tourSteps.length > 0;
-    btn.disabled = !supported;
-    btn.setAttribute("aria-pressed", state.tourTimer ? "true" : "false");
-    btn.textContent = state.tourTimer ? dict.btnTourStop : dict.btnTour;
+    $("video-status").textContent = state.lang === "en" ? v.enStatus : v.esStatus;
+    $("btn-vid-play").textContent = vid.paused ? dict.btnPlay : dict.btnPause;
   }
 
-  function updateLiveStatus() {
-    const app = getCurrentApp();
-    const text = state.lang === "en" ? app.enStatus : app.esStatus;
-    $("live-status").textContent = text;
-    if (app.type === "static") {
-      $("live-static-note").textContent = text;
-    }
-  }
-
-  function startAutoTour() {
-    const app = getCurrentApp();
-    if (!app.tourSteps || app.tourSteps.length === 0) return;
-    stopAutoTour();
-    state.tourIdx = 0;
-
-    const step = () => {
-      const frame = $("live-frame");
-      try {
-        const doc = frame.contentDocument;
-        if (!doc) return;
-        const sel = app.tourSteps[state.tourIdx % app.tourSteps.length];
-        const target = doc.querySelector(sel);
-        if (target) target.click();
-        state.tourIdx += 1;
-      } catch (_) {
-        stopAutoTour();
-      }
-    };
-
-    step();
-    state.tourTimer = setInterval(step, 2800);
-    updateTourButton();
-  }
-
-  function renderLiveTabs() {
-    $("reel-tabs").innerHTML = DATA.liveApps
+  function renderVideoTabs() {
+    $("reel-tabs").innerHTML = DATA.videos
       .map(
-        (a) =>
-          `<button type="button" role="tab" aria-selected="${a.id === state.appId}" class="rtab${a.id === state.appId ? " is-active" : ""}" data-live-app="${a.id}">${a.name}</button>`
+        (v) =>
+          `<button type="button" role="tab" aria-selected="${v.id === state.videoId}" class="rtab${v.id === state.videoId ? " is-active" : ""}" data-video-id="${v.id}">${v.name}</button>`
       )
       .join("");
   }
 
-  function selectLiveApp(id) {
-    stopAutoTour();
-    state.appId = id;
-    const app = getCurrentApp();
-    const frame = $("live-frame");
-    const stat = $("live-static");
+  function selectVideo(id) {
+    state.videoId = id;
+    const v = getCurrentVideo();
+    const vid = $("demo-video");
 
-    $("reel-repo-link").href = app.repo;
-    if (app.type === "iframe") {
-      stat.hidden = true;
-      frame.hidden = false;
-      frame.src = app.src;
-      frame.title = `Vista en vivo de ${app.name}`;
-      $("live-open-link").href = app.src;
-      $("live-open-link").hidden = false;
-    } else {
-      frame.hidden = true;
-      stat.hidden = false;
-      $("live-static-img").src = app.image;
-      $("live-static-img").alt = `Captura real de ${app.name}`;
-      $("live-open-link").hidden = true;
-    }
+    $("reel-repo-link").href = v.repo;
+    if (v.poster) vid.setAttribute("poster", v.poster);
+    else vid.removeAttribute("poster");
 
-    renderLiveTabs();
-    updateTourButton();
-    updateLiveStatus();
+    vid.src = v.src;
+    vid.playbackRate = state.speed;
+    vid.load();
+    vid.play().catch(() => {});
+
+    renderVideoTabs();
+    updateVideoUI();
   }
 
   /* ---------- Gallery, Projects, Workflow, Stack ---------- */
@@ -196,6 +140,10 @@
           ? `<div class="proj-media"><img src="${p.image}" alt="Captura de ${p.name}" loading="lazy" /></div>`
           : "";
 
+        const actionBtn = p.videoId
+          ? `<button type="button" class="ctrl-btn" data-watch-video="${p.videoId}">${dict.btnWatch}</button>`
+          : `<button type="button" class="ctrl-btn" data-lb-idx="${p.galleryIdx || 0}">${dict.btnShot}</button>`;
+
         return (
           `<article class="proj-card${isLead ? " is-featured" : ""}">` +
             mediaHtml +
@@ -210,7 +158,7 @@
               `<div class="proj-footer">` +
                 `<div class="dot-meter" aria-hidden="true">${dots}</div>` +
                 `<div class="proj-links">` +
-                  `<button type="button" class="ctrl-btn" data-watch-reel="${p.reelId}">${dict.btnWatch}</button>` +
+                  actionBtn +
                   `<a href="${p.repo}" target="_blank" rel="noopener" class="ctrl-btn">${dict.btnRepo}</a>` +
                 `</div>` +
               `</div>` +
@@ -312,9 +260,18 @@
     $("btn-lang").addEventListener("click", () => applyLang(state.lang === "es" ? "en" : "es"));
     $("btn-sync-gh").addEventListener("click", syncGitHub);
 
-    $("btn-autotour").addEventListener("click", () => {
-      if (state.tourTimer) stopAutoTour();
-      else startAutoTour();
+    const vid = $("demo-video");
+    $("btn-vid-play").addEventListener("click", () => {
+      if (vid.paused) vid.play().catch(() => {});
+      else vid.pause();
+    });
+    vid.addEventListener("play", updateVideoUI);
+    vid.addEventListener("pause", updateVideoUI);
+
+    $("btn-vid-speed").addEventListener("click", () => {
+      state.speed = state.speed === 1 ? 1.5 : 1;
+      vid.playbackRate = state.speed;
+      $("btn-vid-speed").textContent = `${state.speed}×`;
     });
 
     $("lb-prev").addEventListener("click", () => openLightbox(state.lbIdx - 1));
@@ -336,15 +293,15 @@
     });
 
     document.addEventListener("click", (e) => {
-      const tab = e.target.closest("[data-live-app]");
-      if (tab) { selectLiveApp(tab.dataset.liveApp); return; }
+      const vtab = e.target.closest("[data-video-id]");
+      if (vtab) { selectVideo(vtab.dataset.videoId); return; }
 
       const fpill = e.target.closest("[data-filter]");
       if (fpill) { state.filter = fpill.dataset.filter; renderFilters(); renderProjects(); return; }
 
-      const watch = e.target.closest("[data-watch-reel]");
+      const watch = e.target.closest("[data-watch-video]");
       if (watch) {
-        selectLiveApp(watch.dataset.watchReel);
+        selectVideo(watch.dataset.watchVideo);
         $("reels").scrollIntoView({ behavior: "smooth" });
         return;
       }
@@ -361,7 +318,7 @@
     setInterval(tickClock, 1000);
     renderGallery();
     renderStack();
-    selectLiveApp("dotnotch");
+    selectVideo("dotnotch");
     bindEvents();
   }
 
